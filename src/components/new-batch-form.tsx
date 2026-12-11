@@ -21,6 +21,24 @@ type DraftReview = Omit<ReviewInput, "id">;
 type InputMode = "paste" | "upload";
 
 const reviewColumnNames = ["review", "review text", "review_text", "text", "comment", "content", "feedback"];
+const productOptions = [
+  "House Blend",
+  "Medium Roast",
+  "Dark Roast",
+  "Light Roast",
+  "Espresso Blend",
+  "Decaf",
+  "Mixed / Multiple Products",
+  "Other",
+] as const;
+const sourceOptions = [
+  "Amazon",
+  "Instagram",
+  "Flipkart",
+  "Direct Website",
+  "Mixed",
+  "Other",
+] as const;
 
 function findColumn(headers: string[], aliases: string[]): string | undefined {
   return headers.find((header) =>
@@ -232,11 +250,17 @@ export function NewBatchForm() {
           </div>
           <div className="form-field">
             <label className="field-label" htmlFor="product">Product or variant <span className="optional-mark">OPTIONAL</span></label>
-            <input className="text-input" id="product" maxLength={120} onChange={(event) => setProduct(event.target.value)} placeholder="e.g. House Blend, medium roast" value={product} />
+            <select className="text-input select-input" id="product" onChange={(event) => setProduct(event.target.value)} value={product}>
+              <option value="">Select product or variant</option>
+              {productOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+            </select>
           </div>
           <div className="form-field">
             <label className="field-label" htmlFor="source">Where these came from <span className="optional-mark">OPTIONAL</span></label>
-            <input className="text-input" id="source" maxLength={80} onChange={(event) => setSource(event.target.value)} placeholder="e.g. Amazon, Instagram" value={source} />
+            <select className="text-input select-input" id="source" onChange={(event) => setSource(event.target.value)} value={source}>
+              <option value="">Select review source</option>
+              {sourceOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+            </select>
           </div>
         </div>
       </section>
