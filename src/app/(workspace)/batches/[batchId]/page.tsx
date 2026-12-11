@@ -15,7 +15,7 @@ type RouteProps = {
 
 export async function generateMetadata({ params }: RouteProps): Promise<Metadata> {
   const { batchId } = await params;
-  const batch = getBatch(batchId);
+  const batch = await getBatch(batchId);
   return { title: batch?.title ?? "Review report" };
 }
 
@@ -23,7 +23,7 @@ const sentimentOrder: Sentiment[] = ["positive", "negative", "mixed", "neutral"]
 
 export default async function BatchReportPage({ params }: RouteProps) {
   const { batchId } = await params;
-  const batch = getBatch(batchId);
+  const batch = await getBatch(batchId);
   if (!batch) notFound();
 
   const report = batch.report;

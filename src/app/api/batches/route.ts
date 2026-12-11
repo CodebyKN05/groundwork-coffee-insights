@@ -21,6 +21,6 @@ export async function POST(request: Request) {
     );
   }
 
-  const batch = createBatch(submission.data, "Ananya");
+  const batch = await createBatch(submission.data, "Ananya");
   return NextResponse.json({ id: batch.id }, { status: 201 });
 }

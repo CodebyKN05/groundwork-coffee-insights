@@ -6,8 +6,8 @@ import { listBatches } from "@/lib/database";
 
 export const metadata: Metadata = { title: "All batches" };
 
-export default function BatchesPage() {
-  const batches = listBatches();
+export default async function BatchesPage() {
+  const batches = await listBatches();
 
   return (
     <div className="page-stack">

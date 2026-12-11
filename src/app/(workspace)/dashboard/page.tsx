@@ -6,8 +6,8 @@ import { listBatches } from "@/lib/database";
 
 export const metadata: Metadata = { title: "Overview" };
 
-export default function DashboardPage() {
-  const batches = listBatches();
+export default async function DashboardPage() {
+  const batches = await listBatches();
   const completed = batches.filter((batch) => batch.status === "complete" && batch.report);
   const reviewCount = completed.reduce((total, batch) => total + batch.reviews.length, 0);
   const opportunityCount = completed.reduce(

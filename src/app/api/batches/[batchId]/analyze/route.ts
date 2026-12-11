@@ -11,7 +11,7 @@ type RouteContext = {
 
 export async function POST(_request: Request, { params }: RouteContext) {
   const { batchId } = await params;
-  const batch = getBatch(batchId);
+  const batch = await getBatch(batchId);
   if (!batch) {
     return NextResponse.json({ error: "This review batch could not be found." }, { status: 404 });
   }
@@ -22,7 +22,7 @@ export async function POST(_request: Request, { params }: RouteContext) {
     );
   }
 
-  if (!claimBatchAnalysis(batch.id)) {
+  if (!(await claimBatchAnalysis(batch.id))) {
     return NextResponse.json(
       { error: "This batch is already being analyzed. Refresh the report in a moment." },
       { status: 409 },
@@ -31,14 +31,14 @@ export async function POST(_request: Request, { params }: RouteContext) {
 
   try {
     const report = await analyzeReviews(batch.reviews);
-    saveBatchReport(batch.id, report);
+    await saveBatchReport(batch.id, report);
     return NextResponse.json({ success: true });
   } catch (error) {
     const message =
       error instanceof AnalysisError
         ? error.message
         : "The analysis could not be completed. Please retry this batch.";
-    setBatchStatus(batch.id, "failed", message);
+    await setBatchStatus(batch.id, "failed", message);
     console.error(`Review analysis failed for batch ${batch.id}.`);
     return NextResponse.json({ error: message }, { status: 502 });
   }
