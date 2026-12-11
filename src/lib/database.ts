@@ -98,11 +98,16 @@ async function openSqliteDatabase(): Promise<Database.Database> {
 }
 
 function neonSql() {
-  const connectionString = process.env.DATABASE_URL;
+  const connectionString =
+    process.env.DATABASE_URL || process.env.POSTGRES_URL;
   if (!connectionString) {
     throw new Error("DATABASE_URL is not configured.");
   }
   return neon(connectionString);
+}
+
+function usesNeon(): boolean {
+  return Boolean(process.env.DATABASE_URL || process.env.POSTGRES_URL);
 }
 
 async function ensureNeonSchema(): Promise<void> {
@@ -141,7 +146,7 @@ export async function createBatch(
   const id = randomUUID();
   const createdAt = new Date().toISOString();
 
-  if (process.env.DATABASE_URL) {
+  if (usesNeon()) {
     await ensureNeonSchema();
     const sql = neonSql();
     await sql`
@@ -178,7 +183,7 @@ export async function createBatch(
 }
 
 export async function getBatch(id: string): Promise<BatchRecord | null> {
-  if (process.env.DATABASE_URL) {
+  if (usesNeon()) {
     await ensureNeonSchema();
     const sql = neonSql();
     const rows = await sql`
@@ -196,7 +201,7 @@ export async function getBatch(id: string): Promise<BatchRecord | null> {
 }
 
 export async function listBatches(): Promise<BatchRecord[]> {
-  if (process.env.DATABASE_URL) {
+  if (usesNeon()) {
     await ensureNeonSchema();
     const sql = neonSql();
     const rows = await sql`
@@ -217,7 +222,7 @@ export async function setBatchStatus(
   status: BatchStatus,
   error: string | null = null,
 ): Promise<void> {
-  if (process.env.DATABASE_URL) {
+  if (usesNeon()) {
     await ensureNeonSchema();
     const sql = neonSql();
     await sql`
@@ -246,7 +251,7 @@ export async function claimBatchAnalysis(id: string): Promise<boolean> {
   const staleBefore = new Date(Date.now() - 5 * 60 * 1000).toISOString();
   const startedAt = new Date().toISOString();
 
-  if (process.env.DATABASE_URL) {
+  if (usesNeon()) {
     await ensureNeonSchema();
     const sql = neonSql();
     const rows = await sql`
@@ -282,7 +287,7 @@ export async function saveBatchReport(
   report: ReviewReport,
 ): Promise<void> {
   const reportJson = JSON.stringify(report);
-  if (process.env.DATABASE_URL) {
+  if (usesNeon()) {
     await ensureNeonSchema();
     const sql = neonSql();
     await sql`

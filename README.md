@@ -37,7 +37,7 @@ A single-user Next.js prototype for Ananya to analyze batches of 10–30 custome
 ## Data and deployment notes
 
 - Local review batches are stored in SQLite at `data/coffee-insights.sqlite` by default. Set `DATABASE_PATH` to an absolute path to change it.
-- On Vercel, set `DATABASE_URL` to a Neon Postgres connection string. The app creates the required table automatically. Use a Neon free-tier database; no paid Neon feature is required.
+- On Vercel, the Neon integration provides `POSTGRES_URL`. The app also accepts `DATABASE_URL` if you provide a connection string manually. The app creates the required table automatically. Use a Neon free-tier database; no paid Neon feature is required.
 - SQLite is local persistent storage intended for a single Node.js host. Do not use SQLite for Vercel deployments because the filesystem is ephemeral.
 - This prototype has no login or authentication. It is intended for Ananya's local use and is not a secure multi-user deployment.
 - Gemini receives the submitted review text only; optional batch/review metadata is stored locally but is not sent to the model. Avoid uploading personal data. Confirm provider policies before using real customer feedback.
